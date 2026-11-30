@@ -1,13 +1,16 @@
 # presencelock (C). Sources in src/, tests in tests/, strict build rules in strict.mk.
 #   make                 build/presencelock, build/reactcam-face (face-following camera frames on stdout)
 #   make check           unit tests under ASan + UBSan (niced, one job at a time)
-#   make install DEST=~/.local/state/presencelock
+#   make install PREFIX=/usr DESTDIR=...   |   make install-flat DEST=dir
 # BUILD=dir puts the objects elsewhere (setup.sh builds in a temporary directory).
 HERE := $(dir $(realpath $(lastword $(MAKEFILE_LIST))))
 include $(HERE)strict.mk
 
 BUILD ?= $(HERE)build
-DEST ?= $(HOME)/.local/state/presencelock
+DEST ?= $(HOME)/.local/lib/presencelock
+PREFIX ?= /usr/local
+DESTDIR ?=
+LIBDIR := $(PREFIX)/lib/presencelock
 PKGS := wayland-client libpulse libsystemd
 # -isystem: the wayland-scanner header is generated code, not ours to fix
 CFLAGS := $(STRICT_CFLAGS) -isystem $(BUILD) -I$(HERE)src -I$(HERE)tests $(shell pkg-config --cflags $(PKGS))
@@ -21,8 +24,8 @@ RCF_OBJS := $(BUILD)/reactcam-face.o $(BUILD)/image.o $(BUILD)/detect.o $(BUILD)
 TESTS := test_image test_logic test_sys test_detect test_follow
 MODEL := $(HERE)yunet_presence.onnx
 
-.PHONY: all check install clean
-all: $(BUILD)/presencelock $(BUILD)/reactcam-face $(BUILD)/pl-probe
+.PHONY: all check install install-flat clean
+all: $(BUILD)/presencelock $(BUILD)/reactcam-face
 
 $(BUILD):
 	mkdir -p $@
@@ -62,7 +65,22 @@ check: $(TESTS:%=$(BUILD)/san/%)
 	done
 
 # the programs look for their model next to themselves
-install: $(BUILD)/presencelock $(BUILD)/reactcam-face
+# System install (packagers): programs in $(PREFIX)/lib/presencelock, links in $(PREFIX)/bin.
+#   make install PREFIX=/usr DESTDIR="$$pkgdir"
+install: all
+	install -D -m 755 -t $(DESTDIR)$(LIBDIR) $(BUILD)/presencelock $(BUILD)/reactcam-face
+	install -D -m 644 -t $(DESTDIR)$(LIBDIR) $(HERE)yunet_presence.onnx $(HERE)yunet_faces.onnx
+	sed "s|^ExecStart=.*|ExecStart=$(PREFIX)/bin/presencelock|" $(HERE)examples/presencelock.service \
+	    | install -D -m 644 /dev/stdin $(DESTDIR)$(PREFIX)/lib/systemd/user/presencelock.service
+	install -d $(DESTDIR)$(PREFIX)/bin
+	for p in presencelock reactcam-face; do ln -sf ../lib/presencelock/$$p $(DESTDIR)$(PREFIX)/bin/$$p; done
+	install -D -m 644 $(HERE)LICENSE $(DESTDIR)$(PREFIX)/share/licenses/presencelock/LICENSE
+	install -D -m 644 -t $(DESTDIR)$(PREFIX)/share/doc/presencelock $(HERE)README.md
+	cp -r $(HERE)examples $(DESTDIR)$(PREFIX)/share/doc/presencelock/
+
+# Everything in one directory of your choice (a home directory install).
+#   make install-flat DEST=~/.local/lib/presencelock
+install-flat: all
 	install -D -m 755 -t $(DEST) $(BUILD)/presencelock $(BUILD)/reactcam-face
 	install -D -m 644 -t $(DEST) $(HERE)yunet_presence.onnx $(HERE)yunet_faces.onnx
 

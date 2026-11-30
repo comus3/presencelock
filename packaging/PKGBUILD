@@ -1,0 +1,24 @@
+# Maintainer: comus3 <120224883+comus3@users.noreply.github.com>
+pkgname=presencelock
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Lock the session when nobody is at the desk (webcam looks for a face only when input is idle)"
+arch=('x86_64')
+url="https://github.com/comus3/presencelock"
+license=('GPL-3.0-or-later')
+depends=('onnxruntime' 'wayland' 'libpulse' 'systemd-libs')
+makedepends=('git' 'wayland-protocols')
+source=("git+https://github.com/comus3/presencelock.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+build() {
+  make -C "$pkgname" BUILD="$srcdir/build"
+}
+
+check() {
+  make -C "$pkgname" BUILD="$srcdir/build" check
+}
+
+package() {
+  make -C "$pkgname" BUILD="$srcdir/build" PREFIX=/usr DESTDIR="$pkgdir" install
+}

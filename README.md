@@ -27,7 +27,8 @@ frames to stdout (see the top of `src/reactcam-face.c` for the protocol).
 Needs gcc, make, wayland + wayland-protocols, libpulse, systemd (libsystemd), onnxruntime.
 
     make check                                   # unit tests under ASan + UBSan
-    make install DEST=~/.local/lib/presencelock  # programs and models, side by side
+    make install-flat DEST=~/.local/lib/presencelock   # one directory in your home
+    sudo make install PREFIX=/usr/local            # or system-wide (links in bin/)
 
 The build is strict on purpose (`strict.mk`): every warning is an error, the static analyzer
 runs, the binaries are hardened.
@@ -50,6 +51,10 @@ all optional (see the top of `src/main.c`): `PRESENCE_IDLE`, `PRESENCE_ABSENT`,
 MIT licence) with a free input size and the unused heads cut; `tools/make_presence_model.py`
 makes them again. `tests/parity.sh` compares this program's scores and boxes with OpenCV's on
 your own pictures.
+
+## Packaging
+
+`packaging/PKGBUILD` builds the tagged release for Arch Linux (`makepkg -si` in that folder).
 
 ## Licence
 
