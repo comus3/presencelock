@@ -1,0 +1,17 @@
+pkgbase = presencelock
+	pkgdesc = Lock the session when nobody is at the desk (webcam looks for a face only when input is idle)
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/comus3/presencelock
+	arch = x86_64
+	license = GPL-3.0-or-later
+	makedepends = git
+	makedepends = wayland-protocols
+	depends = onnxruntime
+	depends = wayland
+	depends = libpulse
+	depends = systemd-libs
+	source = git+https://github.com/comus3/presencelock.git#tag=v0.1.0
+	sha256sums = SKIP
+
+pkgname = presencelock
