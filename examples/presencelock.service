@@ -1,0 +1,23 @@
+# ~/.config/systemd/user/presencelock.service
+#   systemctl --user enable --now presencelock
+[Unit]
+Description=Lock the session when nobody is in front of the webcam
+After=default.target
+
+[Service]
+ExecStart=%h/.local/lib/presencelock/presencelock
+Restart=always
+RestartSec=5
+# look after 10 s without input, lock when nobody was seen for 30 s, look again every 20 s
+Environment=PRESENCE_IDLE=10
+Environment=PRESENCE_ABSENT=30
+Environment=PRESENCE_RECHECK=20
+# what locks your session, and what a running locker is called
+#Environment=PRESENCE_LOCK_CMD=swaylock -f
+#Environment=PRESENCE_LOCKERS=swaylock,hyprlock
+# waybar: a custom module with "signal": 9 can show a camera glyph while
+# $XDG_RUNTIME_DIR/presencelock-camera exists
+#Environment=PRESENCE_WAYBAR_SIGNAL=9
+
+[Install]
+WantedBy=default.target
