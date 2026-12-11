@@ -62,4 +62,4 @@ Copyright (C) 2026 Côme Plantin-Carrenard
 
 GPL-3.0-or-later (see `LICENSE`). The YuNet model files keep their MIT licence.
 
-Personal tooling published as it is: patches welcome, no support promise.
+I use it every day and keep it maintained. No guarantees, patches welcome.
